@@ -4,7 +4,7 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "termux-keyring-agent"
-version = "0.1.0"
+version = "0.1.1"
 description = "ssh-agent-style encrypted Python keyring backend for Termux"
 readme = "README.md"
 license = "GPL-3.0-or-later"
