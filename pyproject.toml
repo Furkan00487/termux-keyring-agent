@@ -1,16 +1,46 @@
 [build-system]
-requires = ["flit_core>=3.2"]
+requires = ["flit_core>=3.11"]
 build-backend = "flit_core.buildapi"
 
 [project]
-name = "termux-keyring"
+name = "termux-keyring-agent"
 version = "0.1.0"
 description = "ssh-agent-style encrypted Python keyring backend for Termux"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["keyring>=24", "cryptography>=41"]
+authors = [
+    { name = "Furkan Karanlıkoğlu" },
+]
+dependencies = [
+    "keyring>=24",
+    "cryptography>=41",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Android",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security :: Cryptography",
+]
+
+[project.urls]
+Homepage = "https://github.com/Furkan00487/termux-keyring-agent"
+Repository = "https://github.com/Furkan00487/termux-keyring-agent"
+Issues = "https://github.com/Furkan00487/termux-keyring-agent/issues"
 
 [project.scripts]
 termux-keyring = "termux_keyring.cli:main"
 
 [project.entry-points."keyring.backends"]
 termux = "termux_keyring.backend"
+
+[tool.flit.module]
+name = "termux_keyring"
