@@ -134,6 +134,13 @@ def _cmd_list(_args: argparse.Namespace) -> int:
 
 
 def _cmd_get(args: argparse.Namespace) -> int:
+    if sys.stdout.isatty() and not args.show:
+        print(
+            "Error: refusing to print secret to an interactive terminal. "
+            "Pass --show or pipe/capture stdout.",
+            file=sys.stderr,
+        )
+        return 1
     resp = _require_agent({"op": "get", "service": args.service, "username": args.username})
     if not resp.get("ok") or not resp.get("found"):
         return 1
@@ -197,6 +204,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_get = sub.add_parser("get", help="Print a stored secret.")
     p_get.add_argument("service")
     p_get.add_argument("username")
+    p_get.add_argument(
+        "--show",
+        action="store_true",
+        help="Allow printing the secret to an interactive terminal.",
+    )
     p_get.set_defaults(func=_cmd_get)
 
     p_set = sub.add_parser("set", help="Store a secret (prompts or reads stdin).")

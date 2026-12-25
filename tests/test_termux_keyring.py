@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import signal
 import socket
@@ -185,6 +186,38 @@ class TestAgentAndBackend(IsolatedTestCase):
             with self.assertRaises(keyring.errors.KeyringError) as ctx:
                 backend.get_password("svc", "user")
             self.assertNotIsInstance(ctx.exception, keyring.errors.KeyringLocked)
+
+    def test_cli_get_tty_guard(self) -> None:
+        start_agent_background(self.paths, "tty-pass", create_if_missing=True)
+        send_request(
+            self.paths.socket_path,
+            {"op": "set", "service": "svc", "username": "user", "password": "topsecret"},
+        )
+
+        # TTY without --show is refused and prints nothing to stdout.
+        tty_out = io.StringIO()
+        tty_out.isatty = lambda: True  # type: ignore[method-assign]
+        stderr_buf = io.StringIO()
+        with mock.patch("sys.stdout", tty_out), mock.patch("sys.stderr", stderr_buf):
+            rc = cli_main(["get", "svc", "user"])
+        self.assertEqual(rc, 1)
+        self.assertEqual(tty_out.getvalue(), "")
+        self.assertIn("--show", stderr_buf.getvalue())
+
+        # TTY with --show prints the secret.
+        tty_out2 = io.StringIO()
+        tty_out2.isatty = lambda: True  # type: ignore[method-assign]
+        with mock.patch("sys.stdout", tty_out2):
+            rc = cli_main(["get", "svc", "user", "--show"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(tty_out2.getvalue(), "topsecret\n")
+
+        # Non-TTY (pipe / command substitution) prints without --show.
+        pipe_out = io.StringIO()
+        with mock.patch("sys.stdout", pipe_out):
+            rc = cli_main(["get", "svc", "user"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(pipe_out.getvalue(), "topsecret\n")
 
     def test_peer_uid_verification(self) -> None:
         a, b = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)

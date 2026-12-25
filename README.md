@@ -26,7 +26,7 @@ termux-keyring unlock --timeout 3600  # auto-lock after 1h idle
 termux-keyring status
 termux-keyring list
 termux-keyring set <service> <username>
-termux-keyring get <service> <username>
+termux-keyring get <service> <username> [--show]  # --show required on a TTY
 termux-keyring delete <service> <username>
 termux-keyring lock                   # zeroize RAM key and stop agent
 ```
