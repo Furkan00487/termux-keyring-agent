@@ -1,0 +1,16 @@
+[build-system]
+requires = ["flit_core>=3.2"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "termux-keyring"
+version = "0.1.0"
+description = "ssh-agent-style encrypted Python keyring backend for Termux"
+requires-python = ">=3.11"
+dependencies = ["keyring>=24", "cryptography>=41"]
+
+[project.scripts]
+termux-keyring = "termux_keyring.cli:main"
+
+[project.entry-points."keyring.backends"]
+termux = "termux_keyring.backend"
